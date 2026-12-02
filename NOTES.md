@@ -9,9 +9,9 @@
     export PATH="$JAVA_HOME/bin:$PATH"
     java -version
 ```
-2. Dans `pom.xml`, notez dans `NOTES.md` **chaque** dépendance déclarée (son `artifactId`, et son
+2. *Dans `pom.xml`, notez dans `NOTES.md` **chaque** dépendance déclarée (son `artifactId`, et son
    `scope` s'il y en a un), puis combien portent une balise `<version>`. D'où viennent les versions
-   des autres ? Une phrase.
+   des autres ? Une phrase.*
 
 - `spring-boot-starter-actuator` : 
   - Dépendance ajoutée à la main à la page de génération
@@ -39,8 +39,8 @@
    git push --set-upstream origin main
    ```
 
-4. **Prédiction** : le projet généré contient déjà un test. Que vérifie-t-il ? Notez-le, puis
-   lancez :
+4. **Prédiction** : *le projet généré contient déjà un test. Que vérifie-t-il ? Notez-le, puis
+   lancez :*
 
    ```bash
    ./mvnw verify
@@ -93,14 +93,7 @@ Du coup le test passe bien comme prévu car rien n'est testé
     ./mvnw spring-boot:run
    ```
 
-   S'il échoue, collez le bloc `APPLICATION FAILED TO START` complet, puis relancez sur un autre
-   port :
-
-   ```bash
-   ./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
-   ```
-
-   Collez la ligne `Started BestiolesApplication in …` du démarrage réussi.
+   *Collez la ligne `Started BestiolesApplication in …` du démarrage réussi.*
     
    ```bash
     Started BestiolesApplication in 1.049 seconds (process running for 1.246)
@@ -118,14 +111,14 @@ Du coup le test passe bien comme prévu car rien n'est testé
 
 **Le premier endpoint**
 
-7. Créez `HelloController` dans le package `org.sebsy.bestioles.web`. Il répond à `GET /hello` par
+7. *Créez `HelloController` dans le package `org.sebsy.bestioles.web`. Il répond à `GET /hello` par
    le texte `Bonjour, <nom> !`, où `<nom>` vient du paramètre de requête `name`, facultatif, qui
-   vaut `monde` quand il est absent. La classe n'a pas besoin d'être `public`.
+   vaut `monde` quand il est absent. La classe n'a pas besoin d'être `public`.*
 
-   *Test avec curl et tout fonctionne bien*
+   Test avec curl et tout fonctionne bien
 
-8. Redémarrez. Pour chacun des trois appels, écrivez d'abord la réponse attendue, puis exécutez et
-   collez la réponse obtenue :
+8. *Redémarrez. Pour chacun des trois appels, écrivez d'abord la réponse attendue, puis exécutez et
+   collez la réponse obtenue :*
 
    ```bash
    curl "localhost:8081/hello?name=Lea"
@@ -139,22 +132,22 @@ Du coup le test passe bien comme prévu car rien n'est testé
    - Bonjour monde !
 
 9. remplacez `Bonjour` par `Salut`
-    
+
+L'application a redémarré en une fraction de seconde sans que le processus Java s'arrête : seul le contexte Spring a été rechargé, alors que la JVM tournait déjà depuis environ 22 minutes.
 
 <details>
 <summary>Rien ne se passe après la recompilation</summary>
 
-DevTools surveille le dossier `target/classes`. Un IDE qui compile ailleurs, ou qui ne compile qu'à
+*DevTools surveille le dossier `target/classes`. Un IDE qui compile ailleurs, ou qui ne compile qu'à
 la demande, ne déclenche rien. Vérifiez que votre IDE construit le projet avec Maven, ou utilisez
-`./mvnw compile`.
+`./mvnw compile`.*
 
 </details>
 
-10. **Prédiction** : laissez `HelloController` où il est, et déplacez cette fois
+10. **Prédiction** : *laissez `HelloController` où il est, et déplacez cette fois
     `BestiolesApplication` dans un package `org.sebsy.bestioles.app`. Écrivez ce que va répondre
     `curl -i localhost:8081/hello` (code HTTP compris), redémarrez, appelez, collez la ligne de
     statut et le corps. Expliquez l'écart en une phrase, puis remettez la classe à sa place et
-    vérifiez que `./mvnw verify` repasse.
+    vérifiez que `./mvnw verify` repasse.*
 
-Vous vous arrêtez ici ? Passez à l'étape 15 pour commiter.
-
+    Un code 404 NOT FOUND va être provoqué.
