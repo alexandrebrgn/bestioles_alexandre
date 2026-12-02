@@ -33,8 +33,10 @@
 
    ```bash
    git init -b main
+   git remote add origin git@github.com:alexandrebrgn/bestioles_alexandre.git
    git add .
    git commit -m "Projet généré sur start.spring.io"
+   git push --set-upstream origin main
    ```
 
 4. **Prédiction** : le projet généré contient déjà un test. Que vérifie-t-il ? Notez-le, puis
@@ -47,12 +49,48 @@
    Le premier lancement télécharge Maven et les dépendances : quelques minutes. Collez la ligne
    `Tests run:` du résumé et la ligne `BUILD …`.
 
+**Prédiction** : De ce que je vois il n'a l'air de rien tester, bien qu'il porte le bean `@Test`, le test `contextLoads` ne comporte rien.
+
+`./mvnw verify` : 
+```bash
+[INFO] Scanning for projects...
+Downloading from nexus: https://nexus-aws.lumiplan.com/repository/maven-public/org/springframework/boot/spring-boot-starter-parent/4.2.0/spring-boot-starter-parent-4.2.0.pom
+[WARNING] GET request to https://nexus-aws.lumiplan.com/repository/maven-public/org/springframework/boot/spring-boot-starter-parent/4.2.0/spring-boot-starter-parent-4.2.0.pom failed (attempt 1 of 4) due to java.net.SocketException: Connection reset. Retrying immediately...
+[WARNING] GET request to https://nexus-aws.lumiplan.com/repository/maven-public/org/springframework/boot/spring-boot-starter-parent/4.2.0/spring-boot-starter-parent-4.2.0.pom failed (attempt 2 of 4) due to java.net.SocketException: Connection reset. Retrying immediately...
+[WARNING] GET request to https://nexus-aws.lumiplan.com/repository/maven-public/org/springframework/boot/spring-boot-starter-parent/4.2.0/spring-boot-starter-parent-4.2.0.pom failed (attempt 3 of 4) due to java.net.SocketException: Connection reset. Retrying immediately...
+[ERROR] [ERROR] Some problems were encountered while processing the POMs:
+[FATAL] Non-resolvable parent POM for org.sebsy:bestioles:0.0.1-SNAPSHOT: The following artifacts could not be resolved: org.springframework.boot:spring-boot-starter-parent:pom:4.2.0 (absent): Could not transfer artifact org.springframework.boot:spring-boot-starter-parent:pom:4.2.0 from/to nexus (https://nexus-aws.lumiplan.com/repository/maven-public/): Connection reset and 'parent.relativePath' points at no local POM @ line 5, column 10
+ @ 
+[ERROR] The build could not read 1 project -> [Help 1]
+[ERROR]   
+[ERROR]   The project org.sebsy:bestioles:0.0.1-SNAPSHOT (/home/homes/alexandre.b/Documents/supdevinci/java/bestioles/pom.xml) has 1 error
+[ERROR]     Non-resolvable parent POM for org.sebsy:bestioles:0.0.1-SNAPSHOT: The following artifacts could not be resolved: org.springframework.boot:spring-boot-starter-parent:pom:4.2.0 (absent): Could not transfer artifact org.springframework.boot:spring-boot-starter-parent:pom:4.2.0 from/to nexus (https://nexus-aws.lumiplan.com/repository/maven-public/): Connection reset and 'parent.relativePath' points at no local POM @ line 5, column 10 -> [Help 2]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException
+[ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/UnresolvableModelException
+```
+
+Après recherches, c'est car le PC fait passer tous les projets spring (tous nos back sont en java spring) par un nexus de l'entreprise pour lequel il me faudrait le VPN mais je ne l'ai jamais encore configuré, donc je vais contourner le problème
+
+Du coup le test passe bien comme prévu car rien n'est testé
+
+```bash
+...
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+...
+[INFO] BUILD SUCCESS
+...
+```
 **Lancer, puis appeler**
 
 5. Lancez l'application :
 
    ```bash
-   ./mvnw spring-boot:run
+    ./mvnw spring-boot:run
    ```
 
    S'il échoue, collez le bloc `APPLICATION FAILED TO START` complet, puis relancez sur un autre
@@ -63,17 +101,29 @@
    ```
 
    Collez la ligne `Started BestiolesApplication in …` du démarrage réussi.
+    
+   ```bash
+    Started BestiolesApplication in 1.049 seconds (process running for 1.246)
+    ```
+    
 6. Dans un second terminal, appelez la sonde de santé et collez la réponse :
 
    ```bash
    curl localhost:8081/actuator/health
    ```
 
+    ```bash
+    {"groups":["liveness","readiness"],"status":"UP"}
+    ```
+
 **Le premier endpoint**
 
 7. Créez `HelloController` dans le package `org.sebsy.bestioles.web`. Il répond à `GET /hello` par
    le texte `Bonjour, <nom> !`, où `<nom>` vient du paramètre de requête `name`, facultatif, qui
    vaut `monde` quand il est absent. La classe n'a pas besoin d'être `public`.
+
+   *Test avec curl et tout fonctionne bien*
+
 8. Redémarrez. Pour chacun des trois appels, écrivez d'abord la réponse attendue, puis exécutez et
    collez la réponse obtenue :
 
@@ -82,12 +132,14 @@
    curl localhost:8081/hello
    curl "localhost:8081/hello?name="
    ```
+   
+    Prédictions :
+   - Bonjour Lea !
+   - Bonjour monde !
+   - Bonjour monde !
 
-9. Application lancée, remplacez `Bonjour` par `Salut`, puis recompilez sans l'arrêter :
-   *Build > Build Project* dans IntelliJ, ou `./mvnw compile` dans un autre terminal. Rappelez
-   `/hello`. Collez la nouvelle ligne `Started BestiolesApplication in … (process running for …)`
-   du premier terminal, et expliquez pourquoi les deux durées diffèrent autant. Remettez
-   `Bonjour`.
+9. remplacez `Bonjour` par `Salut`
+    
 
 <details>
 <summary>Rien ne se passe après la recompilation</summary>
