@@ -1,4 +1,4 @@
-## Socle
+## TP 1
 
 **Générer le projet**
 
@@ -151,3 +151,33 @@ la demande, ne déclenche rien. Vérifiez que votre IDE construit le projet avec
     vérifiez que `./mvnw verify` repasse.*
 
     Un code 404 NOT FOUND va être provoqué.
+
+## TP 2 
+
+3. Clock
+   - Ca va planter car mon IDE me montre cette erreur en survolant clock de mon constructeur Could not autowire. `No beans of 'Clock' type found.`
+   - Réponse :
+```bash
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Parameter 1 of constructor in org.sebsy.bestioles.service.AdoptionService required a bean of type 'java.time.Clock' that could not be found.
+
+
+Action:
+
+Consider defining a bean of type 'java.time.Clock' in your configuration.
+```
+
+C'est la paramètre 1, ans mon constructeur il correspond bien au deuxième paramètre.
+
+```java
+public AdoptionService(Notifier notifier, Clock clock) {
+		this.notifier = notifier;
+		this.clock = clock;
+	}
+```
+
