@@ -12,7 +12,8 @@ class EmailNotifier implements Notifier {
 	private static final Logger log = LoggerFactory.getLogger(EmailNotifier.class);
 
 	@Override
-	public void send(String to, String message) { log.info("[SMS] <destinataire> <- <message>");
+	public void send(String to, String message) {
+		log.info("[e-mail] {} <- {}", to, message);
 	}
 
 }
