@@ -154,6 +154,8 @@ la demande, ne déclenche rien. Vérifiez que votre IDE construit le projet avec
 
 ## TP 2 
 
+### **Un service injecté par son constructeur**
+
 3. Clock
    - Ca va planter car mon IDE me montre cette erreur en survolant clock de mon constructeur Could not autowire. `No beans of 'Clock' type found.`
    - Réponse :
@@ -180,4 +182,88 @@ public AdoptionService(Notifier notifier, Clock clock) {
 		this.clock = clock;
 	}
 ```
+6.
+
+**Clock** : 
+```json
+   "clock": {
+      ...
+      "dependencies": [
+        "horlogeConfig"
+      ],
+      ...
+      "type": "java.time.Clock$SystemClock"
+    },
+```
+
+**AdoptionService** :
+```json
+  "adoptionService": {
+     ...
+     "dependencies": [
+       "emailNotifier",
+       "clock"
+     ],
+     ...
+     "type": "org.sebsy.bestioles.service.AdoptionService"
+   },
+```
+
+### **Deux `Notifier`, un seul constructeur**
+
+7. Effectivement ça plante :
+```bash
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Parameter 0 of constructor in org.sebsy.bestioles.service.AdoptionService required a single bean, but 2 were found:
+        - emailNotifier: defined in file [/home/homes/alexandre.b/Documents/supdevinci/java/bestioles/target/classes/org/sebsy/bestioles/notif/EmailNotifier.class]
+        - smsNotifier: defined in file [/home/homes/alexandre.b/Documents/supdevinci/java/bestioles/target/classes/org/sebsy/bestioles/notif/SmsNotifier.class]
+
+This may be due to missing parameter name information
+```
+10. L'erreur conseille une action pour régler le problème :
+
+```bash
+
+Action:
+
+Consider marking one of the beans as @Primary, updating the consumer to accept multiple beans, or using @Qualifier to identify the bean that should be consumed
+
+```
+
+Donc j'ai juste rajouté le bean @Primary à la classe Email, maintenant ça fonctionne :
+
+```java
+    ...
+    @Component
+    @Primary
+    class EmailNotifier implements Notifier {
+    }
+    ...
+```
+
+```bash
+    Started BestiolesApplication in 1.046 seconds (process running for 1.224)
+```
+
+11. Prédiction : Je pense qu'il va y avoir des dépendance comme EmailNotifier. Wohoo let's go c'est eactement ça :
+```json
+"adoptionService": {
+          ...
+          "dependencies": [
+            "emailNotifier",
+            "clock"
+          ],
+         ...
+        },
+
+```
+
+13. BUILD SUCCESS
+
+
 
