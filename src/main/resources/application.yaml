@@ -6,6 +6,10 @@ spring:
       ddl-auto: validate
     open-in-view: false
     show-sql: true
+  docker:
+    compose:
+      skip:
+        in-tests: false
 
 server:
   port: 8080

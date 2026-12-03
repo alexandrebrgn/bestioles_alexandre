@@ -404,3 +404,111 @@ Started BestiolesApplication in 30.312 seconds (process running for 30.516)
 ```
 
 ### **Des entités qui épousent les tables**
+
+6. Entités
+
+Pas de logs car étonnement ça buildais du premier coup, j'ai récupéré Person Species et Animal depuis le diaporama dont je me suis inspiré pour les autres schémas
+
+```bash
+2026-12-03T14:32:16.175+01:00  INFO 61368 --- [bestioles] [  restartedMain] o.sebsy.bestioles.BestiolesApplication   : Starting BestiolesApplication using Java 25.0.5.1 with PID 61368 (/home/homes/alexandre.b/Documents/supdevinci/java/bestioles/target/classes started by alexandre.b in /home/homes/alexandre.b/Documents/supdevinci/java/bestioles)
+2026-12-03T14:32:16.178+01:00  INFO 61368 --- [bestioles] [  restartedMain] o.sebsy.bestioles.BestiolesApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-03T14:32:16.230+01:00  INFO 61368 --- [bestioles] [  restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-12-03T14:32:16.231+01:00  INFO 61368 --- [bestioles] [  restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-12-03T14:32:16.248+01:00  INFO 61368 --- [bestioles] [  restartedMain] .s.b.d.c.l.DockerComposeLifecycleManager : Using Docker Compose file /home/homes/alexandre.b/Documents/supdevinci/java/bestioles/compose.yaml
+2026-12-03T14:32:17.038+01:00  INFO 61368 --- [bestioles] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container bestioles-mariadb-1  Starting
+2026-12-03T14:32:17.335+01:00  INFO 61368 --- [bestioles] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container bestioles-mariadb-1  Started
+2026-12-03T14:32:17.335+01:00  INFO 61368 --- [bestioles] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container bestioles-mariadb-1  Waiting
+2026-12-03T14:32:17.837+01:00  INFO 61368 --- [bestioles] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container bestioles-mariadb-1  Healthy
+2026-12-03T14:32:20.811+01:00  INFO 61368 --- [bestioles] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-03T14:32:20.838+01:00  INFO 61368 --- [bestioles] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 15 ms. Found 0 JPA repository interfaces.
+2026-12-03T14:32:21.353+01:00  INFO 61368 --- [bestioles] [  restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8081 (http)
+2026-12-03T14:32:21.366+01:00  INFO 61368 --- [bestioles] [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-03T14:32:21.366+01:00  INFO 61368 --- [bestioles] [  restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-03T14:32:21.397+01:00  INFO 61368 --- [bestioles] [  restartedMain] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1344 ms
+2026-12-03T14:32:21.712+01:00  INFO 61368 --- [bestioles] [  restartedMain] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mariadb://127.0.0.1:32769/bestioles?user=bestioles&password=******** (MariaDB 12.3)
+2026-12-03T14:32:21.788+01:00  INFO 61368 --- [bestioles] [  restartedMain] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.031s)
+2026-12-03T14:32:21.810+01:00  INFO 61368 --- [bestioles] [  restartedMain] o.f.core.internal.command.DbMigrate      : Current version of schema `bestioles`: 2
+2026-12-03T14:32:21.816+01:00  INFO 61368 --- [bestioles] [  restartedMain] o.f.core.internal.command.DbMigrate      : Schema `bestioles` is up to date. No migration necessary.
+2026-12-03T14:32:21.921+01:00  INFO 61368 --- [bestioles] [  restartedMain] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-03T14:32:21.961+01:00  INFO 61368 --- [bestioles] [  restartedMain] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.15.Final
+2026-12-03T14:32:22.290+01:00  INFO 61368 --- [bestioles] [  restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-03T14:32:22.317+01:00  INFO 61368 --- [bestioles] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-03T14:32:22.328+01:00  INFO 61368 --- [bestioles] [  restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.mariadb.jdbc.Connection@2f3624c9
+2026-12-03T14:32:22.330+01:00  INFO 61368 --- [bestioles] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-03T14:32:22.394+01:00  INFO 61368 --- [bestioles] [  restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+        Database JDBC URL [jdbc:mariadb://127.0.0.1:32769/bestioles]
+        Database driver: MariaDB Connector/J
+        Database dialect: MariaDBDialect
+        Database version: 12.3.4
+        Default catalog/schema: bestioles/undefined
+        Autocommit mode: undefined/unknown
+        Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+        JDBC fetch size: none
+        Pool: DataSourceConnectionProvider
+        Minimum pool size: undefined/unknown
+        Maximum pool size: undefined/unknown
+2026-12-03T14:32:23.192+01:00  INFO 61368 --- [bestioles] [  restartedMain] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-03T14:32:23.225+01:00  INFO 61368 --- [bestioles] [  restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-03T14:32:23.699+01:00  INFO 61368 --- [bestioles] [  restartedMain] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-03T14:32:23.758+01:00  INFO 61368 --- [bestioles] [  restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-12-03T14:32:23.765+01:00  INFO 61368 --- [bestioles] [  restartedMain] o.sebsy.bestioles.BestiolesApplication   : Started BestiolesApplication in 8.049 seconds (process running for 8.446)
+```
+
+7.
+
+Je rencontre don cun problème
+
+```bash
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Failed to configure a DataSource: 'url' attribute is not specified and no embedded datasource could be configured.
+
+Reason: Failed to determine a suitable driver class
+
+
+Action:
+
+Consider the following:
+        If you want an embedded database (H2, HSQL or Derby), please put it on the classpath.
+        If you have database settings to be loaded from a particular profile you may need to activate it (no profiles are currently active).
+
+```
+
+Pour moi c'est évident, étant donné qu'il utilise le mot configure (Failed to configure), ça va frocément se trouver dans application.yaml, avec surement un clé url manquante
+Je me suis aidé de claude pour trouver une solution catr aucune ne me venait à l'esprit donc il m'a conseillé ça :
+
+```yaml
+spring:
+  ...
+  docker:
+  compose:
+    skip:
+      in-tests: false
+  ...
+```
+
+Cela permet de ne pas démarrer docker compose pendant les tests, en le passant à false on dit à Spring de démarerr quand même mariaDB pendant les tests.
+Le test est même plus utile qu'avant : il vérifie maintenant pour de vrai que l'appli démarre sur la base.
+
+Avec la commande `mvn spring-boot:run`, l'application aurait démarré et flyway aurait appliqué les migrations
+
+### **Faire refuser `validate`**
+
+8.
+
+```java
+    @Column(name = "couleur")
+    private String color;
+```
+Je pense que puisque ça en correspondra pas au schema migration qui attends un `color` ça va faire du sale, un peu comme l'exemple du cours qui mappe commonName en common_name pour respecter les bonne pratique de convention de nommage, et pour correspondre à la casse du schema de migration.
+
+```bash
+org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'entityManagerFactory' defined in class path resource [org/springframework/boot/hibernate/autoconfigure/HibernateJpaConfiguration.class]: Unable to build Hibernate SessionFactory  [persistence unit: default] ; nested exception is org.hibernate.tool.schema.spi.SchemaManagementException: Schema validation: missing column [couleur] in table [animal]
+```
+
+9.
+
