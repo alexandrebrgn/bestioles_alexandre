@@ -331,5 +331,76 @@ Update your application's configuration
         | 4 | idem 2, `--bestioles.refuge.capacite-max=7` en plus | 2 |
         | 5 | idem 2, avec la variable à 12 **et** l'argument à 7 | 1 |
 
-14.
+## TP 4
 
+### **La base, par Docker Compose et Flyway**
+
+1.
+
+- `pring-boot-starter-flyway` :
+    - Dépendance ajoutée à la main à la page de génération
+    - Pas de scope
+- `spring-boot-starter-data-jpa` :
+    - Dépendance ajoutée à la main à la page de génération
+    - Pas de scope
+- `flyway-mysql` :
+    - Dépendance ajoutée à la main à la page de génération
+    - Pas de scope
+- `spring-boot-docker-compose` :
+    - Aide pour docker
+    - Scope runtime
+- `mariadb-java-client` :
+    - Aide pour mariaDB
+    - Scope runtime
+- `spring-boot-starter-data-jpa-test` :
+  - Aide pour mariaDB
+  - Scope test
+- `spring-boot-starter-flyway-test` :
+  - Aide pour mariaDB
+  - Scope test
+
+4.
+
+Colonnes qui acceptent `NULL` : animal.color, person.age
+Tables qui n'auront pas d'identité : les deux tables pivots (person_animals, person_role)
+
+5.
+
+Prédiction : Non, étant donné qu'on a pas encore créé de base puis connecté (docker) je pense qu'il va dire qu'il manque de la config
+Okay j'avais mal compris, après avoir relu, à l'aide de compose.yaml, la base docker est créé au moment du lancement, puis a rajouté les migrations V1 et V2 et téléchargeant tout ce qui était nécessaire
+
+**Started** : 
+
+```bash
+Started BestiolesApplication in 30.312 seconds (process running for 30.516)
+```
+
+**DockerCli** :
+
+```bash
+2026-12-03T12:37:06.633+01:00  INFO 51045 --- [bestioles] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  mariadb Pulled 
+2026-12-03T12:37:06.658+01:00  INFO 51045 --- [bestioles] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Network bestioles_default  Creating
+2026-12-03T12:37:06.686+01:00  INFO 51045 --- [bestioles] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Network bestioles_default  Created
+2026-12-03T12:37:06.686+01:00  INFO 51045 --- [bestioles] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container bestioles-mariadb-1  Creating
+2026-12-03T12:37:06.833+01:00  INFO 51045 --- [bestioles] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container bestioles-mariadb-1  Created
+2026-12-03T12:37:06.841+01:00  INFO 51045 --- [bestioles] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container bestioles-mariadb-1  Starting
+2026-12-03T12:37:06.966+01:00  INFO 51045 --- [bestioles] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container bestioles-mariadb-1  Started
+2026-12-03T12:37:06.966+01:00  INFO 51045 --- [bestioles] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container bestioles-mariadb-1  Waiting
+2026-12-03T12:37:07.466+01:00  INFO 51045 --- [bestioles] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container bestioles-mariadb-1  Healthy
+```
+
++ beaucoup de logs sur l'avancée des téléchargements
+
+**Flyway** : 
+
+```bash
+2026-12-03T12:37:13.503+01:00  INFO 51045 --- [bestioles] [  restartedMain] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `bestioles`.`flyway_schema_history` does not exist yet
+2026-12-03T12:37:13.504+01:00  INFO 51045 --- [bestioles] [  restartedMain] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.008s)
+2026-12-03T12:37:13.510+01:00  INFO 51045 --- [bestioles] [  restartedMain] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `bestioles`.`flyway_schema_history` ...
+2026-12-03T12:37:13.545+01:00  INFO 51045 --- [bestioles] [  restartedMain] o.f.core.internal.command.DbMigrate      : Current version of schema `bestioles`: << Empty Schema >>
+2026-12-03T12:37:13.551+01:00  INFO 51045 --- [bestioles] [  restartedMain] o.f.core.internal.command.DbMigrate      : Migrating schema `bestioles` to version "1 - schema"
+2026-12-03T12:37:13.604+01:00  INFO 51045 --- [bestioles] [  restartedMain] o.f.core.internal.command.DbMigrate      : Migrating schema `bestioles` to version "2 - donnees"
+2026-12-03T12:37:13.616+01:00  INFO 51045 --- [bestioles] [  restartedMain] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema `bestioles`, now at version v2 (execution time 00:00.041s)
+```
+
+### **Des entités qui épousent les tables**
