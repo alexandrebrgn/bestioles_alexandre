@@ -3,16 +3,10 @@ spring:
     name: bestioles
 
 server:
-  port: 8081
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,beans
+  port: 8080
 
 bestioles:
   refuge:
     nom: Refuge des Bestioles
-    capacite-max: 30
+    capacite-max: 12
     email-contact: contact@refuge-bestioles.fr

@@ -265,5 +265,71 @@ Donc j'ai juste rajouté le bean @Primary à la classe Email, maintenant ça fon
 
 13. BUILD SUCCESS
 
+## TP 3
 
+1. Deux dépendances se rajoutent au pom.xml.
+    Validation:
+        - artifactId : `spring-boot-starter-validation`
+        - scope : aucun
+    Test :
+        - artifactId : `spring-boot-starter-validation-test` 
+        - scope : test
+4. Ligne obtenue :
+```bash
+  >>> Refuge des Bestioles : 30 places
+```
+5. Je pense que ça va planter et simplement dire que la capcite-max n'est pas dans les limites du validateur `RefugesProperties` ( 1 <= x <= 50 )
+Et c'est exactement ce qu'on reçoit :
+```bash
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Binding to target org.sebsy.bestioles.config.RefugeProperties failed:
+
+    Property: bestioles.refuge.capaciteMax
+    Value: "0"
+    Origin: class path resource [application.yaml] - 17:19
+    Reason: must be greater than or equal to 1
+
+
+Action:
+
+Update your application's configuration
+
+```
+
+17:19 signifie le 19ème caractère de la ligne 19 du `application.yaml` donc :
+
+```bash
+
+    capacite-max: {0}<=========================== CELUI LA
+
+```
+
+7. On ne doit pas exposer `/actuator/beans` en prod car ce sont des données de configuration, ce genre de données n'est pas censé être à disposition des utilisateurs
+12.  Prédictions .jar
+
+    | # | Lancement | Prédiction | Obtenu |
+    | - | --------- | ---------- | ------ |
+    | 1 | `java -jar target/bestioles-0.0.1-SNAPSHOT.jar` | Aucune idée | >>> Refuge des Bestioles : 30 places |
+    | 2 | idem, `--spring.profiles.active=dev` | Ça afiichera 5 places | >>> Refuge des Bestioles : 5 places |
+    | 3 | idem 2, avec la variable `BESTIOLES_REFUGE_CAPACITEMAX=12` | Ca en afficera 12 car on force les douze | >>> Refuge des Bestioles : 12 places |
+    | 4 | idem 2, `--bestioles.refuge.capacite-max=7` en plus | 7 places | >>> Refuge des Bestioles : 7 places a |
+    | 5 | idem 2, avec la variable à 12 **et** l'argument à 7 | erreur car capacité > variable | Ca a prit la valeur de l'argument donc : >>> Refuge (dev) : 7 places|
+
+13.
+
+| # | Lancement | Priorité |
+        | - | --------- | ---------- |
+        | 1 | `java -jar target/bestioles-0.0.1-SNAPSHOT.jar` | 5 |
+        | 2 | idem, `--spring.profiles.active=dev` | 4 |
+        | 3 | idem 2, avec la variable `BESTIOLES_REFUGE_CAPACITEMAX=12` | 3 |
+        | 4 | idem 2, `--bestioles.refuge.capacite-max=7` en plus | 2 |
+        | 5 | idem 2, avec la variable à 12 **et** l'argument à 7 | 1 |
+
+14.
 
