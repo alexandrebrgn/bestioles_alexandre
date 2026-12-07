@@ -15,9 +15,16 @@ public class Animal {
     @Column(length = 1)
     private Sex sex;
 
-    @Column(name = "couleur")
     private String color;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Species species;
+
+    protected Animal() {
+    }
+
+    @Override
+    public String toString() {
+        return "Animal[" + id + ", " + name + "]";
+    }
 }

@@ -12,8 +12,14 @@ public class Species {
     @Column(name = "common_name",
             nullable = false, length = 50)
     private String commonName;
-    // latinName : même forme@Enumerated(EnumType.STRING)
+
+    private String latinName;
 
     protected Species() {
+    }
+
+    @Override
+    public String toString() {
+        return "Species[" + id + ", " + commonName + "]";
     }
 }

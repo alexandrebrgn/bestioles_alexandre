@@ -152,6 +152,8 @@ la demande, ne déclenche rien. Vérifiez que votre IDE construit le projet avec
 
     Un code 404 NOT FOUND va être provoqué.
 
+___
+
 ## TP 2 
 
 ### **Un service injecté par son constructeur**
@@ -265,6 +267,8 @@ Donc j'ai juste rajouté le bean @Primary à la classe Email, maintenant ça fon
 
 13. BUILD SUCCESS
 
+___
+
 ## TP 3
 
 1. Deux dépendances se rajoutent au pom.xml.
@@ -330,6 +334,8 @@ Update your application's configuration
         | 3 | idem 2, avec la variable `BESTIOLES_REFUGE_CAPACITEMAX=12` | 3 |
         | 4 | idem 2, `--bestioles.refuge.capacite-max=7` en plus | 2 |
         | 5 | idem 2, avec la variable à 12 **et** l'argument à 7 | 1 |
+
+___
 
 ## TP 4
 
@@ -486,7 +492,7 @@ spring:
   ...
   docker:
   compose:
-    skip:
+    skip:[enonce.md](../enonce.md)
       in-tests: false
   ...
 ```
@@ -510,5 +516,178 @@ Je pense que puisque ça en correspondra pas au schema migration qui attends un 
 org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'entityManagerFactory' defined in class path resource [org/springframework/boot/hibernate/autoconfigure/HibernateJpaConfiguration.class]: Unable to build Hibernate SessionFactory  [persistence unit: default] ; nested exception is org.hibernate.tool.schema.spi.SchemaManagementException: Schema validation: missing column [couleur] in table [animal]
 ```
 
-9.
+___
 
+## TP 5 
+
+**Les repositories et le banc d'essai**
+
+2.
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=requetes -Dspring-boot.run.arguments=--server.port=8081
+```
+
+```text
+2026-12-04T12:09:26.783+01:00  INFO 36618 --- [bestioles] [  restartedMain] o.sebsy.bestioles.BestiolesApplication   : The following 1 profile is active: "requetes"
+2026-12-04T12:09:31.566+01:00  INFO 36618 --- [bestioles] [  restartedMain] o.sebsy.bestioles.BestiolesApplication   : Started BestiolesApplication in 5.017 seconds (process running for 5.266)
+>>> Refuge des Bestioles : 12 places
+Hibernate: select s1_0.id,s1_0.common_name,s1_0.latin_name from species s1_0 where s1_0.common_name=? limit ?
+>>> findFirstByCommonName(Chat) = Optional[Species[1, Chat]]
+Hibernate: select s1_0.id,s1_0.common_name,s1_0.latin_name from species s1_0 where upper(s1_0.latin_name) like upper(?) escape '\\'
+>>> findByLatinNameContainingIgnoreCase(LUPUS) = [Species[2, Chien]]
+Hibernate: select p1_0.id,p1_0.active,p1_0.age,p1_0.firstname,p1_0.lastname,p1_0.login,p1_0.mdp from person p1_0 where p1_0.lastname=? or p1_0.firstname=?
+>>> findByLastnameOrFirstname(Martin, Karim) = [Person{id=2, firstname='Lea', lastname='Martin'}, Person{id=3, firstname='Karim', lastname='Benali'}]
+Hibernate: select p1_0.id,p1_0.active,p1_0.age,p1_0.firstname,p1_0.lastname,p1_0.login,p1_0.mdp from person p1_0 where p1_0.age>=?
+>>> findByAgeGreaterThanEqual(30) = [Person{id=1, firstname='Henri', lastname='Lamarque'}, Person{id=3, firstname='Karim', lastname='Benali'}]
+Hibernate: select p1_0.id,p1_0.active,p1_0.age,p1_0.firstname,p1_0.lastname,p1_0.login,p1_0.mdp from person p1_0 where p1_0.active=true
+>>> findByActiveTrue() = [Person{id=1, firstname='Henri', lastname='Lamarque'}, Person{id=2, firstname='Lea', lastname='Martin'}, Person{id=3, firstname='Karim', lastname='Benali'}, Person{id=4, firstname='Sofia', lastname='Rossi'}]
+Hibernate: select a1_0.id,a1_0.color,a1_0.name,a1_0.sex,a1_0.species_id from animal a1_0 where a1_0.species_id=?
+>>> findBySpecies(Chat) = [Animal[2, Mia], Animal[4, Nala], Animal[7, Tigrou]]
+Hibernate: select a1_0.id,a1_0.color,a1_0.name,a1_0.sex,a1_0.species_id from animal a1_0 join species s1_0 on s1_0.id=a1_0.species_id where s1_0.common_name=?
+>>> findBySpeciesCommonName(Lapin) = [Animal[3, Caramel], Animal[6, Pomme]]
+Hibernate: select a1_0.id,a1_0.color,a1_0.name,a1_0.sex,a1_0.species_id from animal a1_0 where a1_0.color in (?,?)
+>>> findByColorIn([Roux, Gris]) = [Animal[3, Caramel], Animal[6, Pomme]]
+Hibernate: select count(a1_0.id) from animal a1_0 where a1_0.sex=?
+>>> countBySex(F) = 3
+```
+
+**Des requêtes dérivées**
+
+3.
+
+```java
+// SpeciesRepository
+Optional<Species> findFirstByCommonName(String commonName);
+List<Species> findByLatinNameContainingIgnoreCase(String fragment);
+
+// PersonRepository
+List<Person> findByLastnameOrFirstname(String lastname, String firstname);
+List<Person> findByAgeGreaterThanEqual(Integer age);
+List<Person> findByActiveTrue();
+
+// AnimalRepository
+List<Animal> findBySpecies(Species species);
+List<Animal> findBySpeciesCommonName(String commonName);
+List<Animal> findByColorIn(Collection<String> colors);
+long countBySex(Sex sex);
+```
+
+| # | Méthode et arguments | Résultat affiché | SQL relevé dans le journal |
+| - | -------------------- | ---------------- | -------------------------- |
+| 1 | `speciesRepository.findFirstByCommonName("Chat")` | `Optional[Species[1, Chat]]` | `select s1_0.id,s1_0.common_name,s1_0.latin_name from species s1_0 where s1_0.common_name=? limit ?` |
+| 2 | `speciesRepository.findByLatinNameContainingIgnoreCase("LUPUS")` | `[Species[2, Chien]]` | `select s1_0.id,s1_0.common_name,s1_0.latin_name from species s1_0 where upper(s1_0.latin_name) like upper(?) escape '\\'` |
+| 3 | `personRepository.findByLastnameOrFirstname("Martin", "Karim")` | `[Person{id=2, firstname='Lea', lastname='Martin'}, Person{id=3, firstname='Karim', lastname='Benali'}]` | `select p1_0.id,p1_0.active,p1_0.age,p1_0.firstname,p1_0.lastname,p1_0.login,p1_0.mdp from person p1_0 where p1_0.lastname=? or p1_0.firstname=?` |
+| 4 | `personRepository.findByAgeGreaterThanEqual(30)` | `[Person{id=1, firstname='Henri', lastname='Lamarque'}, Person{id=3, firstname='Karim', lastname='Benali'}]` | `select p1_0.id,p1_0.active,p1_0.age,p1_0.firstname,p1_0.lastname,p1_0.login,p1_0.mdp from person p1_0 where p1_0.age>=?` |
+| 5 | `personRepository.findByActiveTrue()` | `[Person{id=1, firstname='Henri', lastname='Lamarque'}, Person{id=2, firstname='Lea', lastname='Martin'}, Person{id=3, firstname='Karim', lastname='Benali'}, Person{id=4, firstname='Sofia', lastname='Rossi'}]` | `select p1_0.id,p1_0.active,p1_0.age,p1_0.firstname,p1_0.lastname,p1_0.login,p1_0.mdp from person p1_0 where p1_0.active=true` |
+| 6 | `animalRepository.findBySpecies(chat)` (l'espèce `Chat` lue en base) | `[Animal[2, Mia], Animal[4, Nala], Animal[7, Tigrou]]` | `select a1_0.id,a1_0.color,a1_0.name,a1_0.sex,a1_0.species_id from animal a1_0 where a1_0.species_id=?` |
+| 7 | `animalRepository.findBySpeciesCommonName("Lapin")` | `[Animal[3, Caramel], Animal[6, Pomme]]` | `select a1_0.id,a1_0.color,a1_0.name,a1_0.sex,a1_0.species_id from animal a1_0 join species s1_0 on s1_0.id=a1_0.species_id where s1_0.common_name=?` |
+| 8 | `animalRepository.findByColorIn(List.of("Roux", "Gris"))` | `[Animal[3, Caramel], Animal[6, Pomme]]` | `select a1_0.id,a1_0.color,a1_0.name,a1_0.sex,a1_0.species_id from animal a1_0 where a1_0.color in (?,?)` |
+| 9 | `animalRepository.countBySex(Sex.F)` | `3` | `select count(a1_0.id) from animal a1_0 where a1_0.sex=?` |
+| 10 | `speciesRepository.findAllSortedByCommonName()` | `[Species[1, Chat], Species[2, Chien], Species[3, Lapin]]` | `select s1_0.id,s1_0.common_name,s1_0.latin_name from species s1_0 order by s1_0.common_name` |
+| 11 | `speciesRepository.findByCommonNamePattern("C%")` | `[Species[1, Chat], Species[2, Chien]]` | `select s1_0.id,s1_0.common_name,s1_0.latin_name from species s1_0 where s1_0.common_name like replace(?,'\\','\\\\')` |
+| 12 | `personRepository.findByAgeBetweenSorted(25, 40)` | `[Person{id=4, firstname='Sofia', lastname='Rossi'}, Person{id=3, firstname='Karim', lastname='Benali'}]` | `select p1_0.id,p1_0.active,p1_0.age,p1_0.firstname,p1_0.lastname,p1_0.login,p1_0.mdp from person p1_0 where p1_0.age between ? and ? order by p1_0.age` |
+| 13 | `animalRepository.findByNamePrefixNative("Ca")` | `[Animal[3, Caramel]]` | `select * from animal where name like concat(?, '%')` |
+
+4.
+
+**Prédiction** : pour `findBySpecies(chat)`, je m'attends à **aucune jointure** sur `species` :
+
+```sql
+select a.id, a.color, a.name, a.sex, a.species_id from animal a where a.species_id = ?
+```
+
+La clé étrangère `species_id` est déjà dans la table `animal`, et l'objet `Species` passé en argument a déjà son identifiant (1). Hibernate n'a qu'à comparer `species_id` à cet identifiant. À l'inverse, `findBySpeciesCommonName("Lapin")` a besoin de `common_name`, qui n'existe que dans `species` : là, il faut une jointure.
+
+**Vérification** dans le journal :
+
+```bash
+Hibernate: select a1_0.id,a1_0.color,a1_0.name,a1_0.sex,a1_0.species_id from animal a1_0 where a1_0.species_id=?
+>>> findBySpecies(Chat) = [Animal[2, Mia], Animal[4, Nala], Animal[7, Tigrou]]
+Hibernate: select a1_0.id,a1_0.color,a1_0.name,a1_0.sex,a1_0.species_id from animal a1_0 join species s1_0 on s1_0.id=a1_0.species_id where s1_0.common_name=?
+>>> findBySpeciesCommonName(Lapin) = [Animal[3, Caramel], Animal[6, Pomme]]
+```
+
+Prédiction confirmée : pas de jointure quand on passe l'objet `Species` (filtre direct sur `species_id`), une jointure quand on passe le nom commun.
+
+**Les `%` de `Containing`** : la clause relevée dans le journal est
+
+```bash
+where upper(s1_0.latin_name) like upper(?) escape '\\'
+```
+
+Les `%` n'apparaissent pas dans le SQL parce que la requête est préparée : le texte SQL ne contient que des `?`, et les valeurs sont envoyées à part, au moment de l'exécution. C'est Spring Data qui ajoute les `%` **autour de la valeur** avant de la lier au `?`, et non dans le texte de la requête. En relançant avec `--logging.level.org.hibernate.orm.jdbc.bind=TRACE`, on voit la valeur réellement liée :
+
+```bash
+Hibernate: select s1_0.id,s1_0.common_name,s1_0.latin_name from species s1_0 where upper(s1_0.latin_name) like upper(?) escape '\\'
+2026-12-04T12:19:05.188+01:00 TRACE 38857 --- [bestioles] [  restartedMain] org.hibernate.orm.jdbc.bind              : binding parameter (1:VARCHAR) <- [%LUPUS%]
+```
+
+Le `escape '\\'` sert à la même logique : si l'argument contenait lui-même un `%` ou un `_`, Spring Data le précéderait d'un `\` pour qu'il soit cherché littéralement, et non comme joker.
+
+**Passer à `@Query`**
+
+5.
+
+```java
+// SpeciesRepository
+@Query("select s from Species s order by s.commonName")
+List<Species> findAllSortedByCommonName();
+
+@Query("select s from Species s where s.commonName like :pattern")
+List<Species> findByCommonNamePattern(String pattern);
+
+// PersonRepository
+@Query("select p from Person p where p.age between :min and :max order by p.age")
+List<Person> findByAgeBetweenSorted(Integer min, Integer max);
+```
+
+Résultats et SQL : lignes 10 à 12 du tableau.
+
+**Du SQL natif, et quand l'erreur arrive**
+
+6.
+
+```java
+// AnimalRepository
+@Query(value = "select * from animal where name like concat(:prefix, '%')", nativeQuery = true)
+List<Animal> findByNamePrefixNative(String prefix);
+```
+
+Résultat et SQL : ligne 13 du tableau. Le SQL relevé est exactement le texte écrit dans `@Query`, `:prefix` remplacé par `?` : Hibernate ne le traduit pas, il l'envoie tel quel à MariaDB.
+
+7.
+
+**Prédiction** :
+- faute de nom de champ dans une `@Query` JPQL (`p.nom` au lieu de `p.age` dans `findByAgeBetweenSorted`) : l'application **ne démarre pas**. Spring Data fait analyser chaque `@Query` JPQL par Hibernate dès la création du repository, au démarrage, et Hibernate voit que `Person` n'a pas de champ `nom`.
+- faute de nom de colonne dans la requête native (`nom` au lieu de `name`) : l'application **démarre** (ligne `Started`) ; l'erreur n'arrive qu'à l'**exécution** de la requête, dans `DemoRequetes`, et c'est MariaDB qui la signale.
+
+**Vérification** (dans une copie de travail du projet, lancée avec le profil `requetes`) :
+
+Faute JPQL : pas de ligne `Started`, l'échec a lieu à la création du bean `personRepository`. Dernière ligne `Caused by:` :
+
+```text
+Caused by: org.hibernate.query.sqm.PathElementException: Could not resolve attribute 'nom' of 'org.sebsy.bestioles.model.Person'
+```
+
+Faute native : l'application démarre, puis échoue à l'exécution de la requête :
+
+```text
+2026-12-04T14:21:28.742+01:00  INFO 55577 --- [bestioles] [  restartedMain] o.sebsy.bestioles.BestiolesApplication   : Started BestiolesApplication in 16.176 seconds (process running for 16.554)
+...
+Hibernate: select * from animal where nom like concat(?, '%')
+2026-12-04T14:21:29.113+01:00  WARN 55577 --- [bestioles] [  restartedMain] org.hibernate.orm.jdbc.error             : HHH000247: ErrorCode: 1054, SQLState: 42S22
+2026-12-04T14:21:29.113+01:00  WARN 55577 --- [bestioles] [  restartedMain] org.hibernate.orm.jdbc.error             : (conn=5) Unknown column 'nom' in 'WHERE'
+```
+
+Dernière ligne `Caused by:` :
+
+```text
+Caused by: java.sql.SQLSyntaxErrorException: (conn=5) Unknown column 'nom' in 'WHERE'
+```
+
+Les deux prédictions sont confirmées.
+
+**Explication** : le JPQL parle des entités, que Hibernate connaît par leur métamodèle (les classes `@Entity` et leurs champs) dès le démarrage ; il peut donc analyser la requête et vérifier `p.nom` sans rien demander à la base, et Spring Data le fait au moment de créer le repository. Le SQL natif, lui, est transmis tel quel à MariaDB sans être analysé : ni Spring ni Hibernate ne savent quelles colonnes existent dans `animal`, seule la base le sait, et elle ne le dit qu'au moment où elle reçoit et exécute la requête.
+
+Les requêtes du projet sont restées justes : les fautes n'ont été faites que dans la copie de travail, supprimée ensuite.
