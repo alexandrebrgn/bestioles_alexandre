@@ -25,4 +25,7 @@ public interface AnimalRepository extends JpaRepository<Animal, Integer> {
 
     @Query(value = "select * from animal where name like concat(:prefix, '%')", nativeQuery = true)
     List<Animal> findByNamePrefixNative(String prefix);
+
+    @Query("select count(p) > 0 from Person p join p.animals a where a.id = :id")
+    boolean aUnProprietaire(Integer id);
 }

@@ -6,6 +6,9 @@ spring:
       ddl-auto: validate
     open-in-view: false
     show-sql: true
+  mvc:
+    problemdetails:
+      enabled: true
   docker:
     compose:
       skip:
