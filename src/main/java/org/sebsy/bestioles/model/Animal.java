@@ -23,6 +23,26 @@ public class Animal {
     protected Animal() {
     }
 
+    public Animal(String name, Sex sex, String color, Species species) {
+        this.name = name;
+        this.sex = sex;
+        this.color = color;
+        this.species = species;
+    }
+
+    public void modifier(String name, Sex sex, String color, Species species) {
+        this.name = name;
+        this.sex = sex;
+        this.color = color;
+        this.species = species;
+    }
+
+    public Integer getId() { return id; }
+    public String getName() { return name; }
+    public Sex getSex() { return sex; }
+    public String getColor() { return color; }
+    public Species getSpecies() { return species; }
+
     @Override
     public String toString() {
         return "Animal[" + id + ", " + name + "]";

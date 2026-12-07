@@ -18,6 +18,10 @@ public class Species {
     protected Species() {
     }
 
+    public Integer getId() { return id; }
+    public String getCommonName() { return commonName; }
+    public String getLatinName() { return latinName; }
+
     @Override
     public String toString() {
         return "Species[" + id + ", " + commonName + "]";
