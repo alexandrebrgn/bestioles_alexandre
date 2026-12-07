@@ -691,3 +691,41 @@ Les deux prédictions sont confirmées.
 **Explication** : le JPQL parle des entités, que Hibernate connaît par leur métamodèle (les classes `@Entity` et leurs champs) dès le démarrage ; il peut donc analyser la requête et vérifier `p.nom` sans rien demander à la base, et Spring Data le fait au moment de créer le repository. Le SQL natif, lui, est transmis tel quel à MariaDB sans être analysé : ni Spring ni Hibernate ne savent quelles colonnes existent dans `animal`, seule la base le sait, et elle ne le dit qu'au moment où elle reçoit et exécute la requête.
 
 Les requêtes du projet sont restées justes : les fautes n'ont été faites que dans la copie de travail, supprimée ensuite.
+
+___
+
+## TP 06
+
+**Paginer et compter**
+
+```java
+// PersonRepository (étape 1)
+Page<Person> findByAgeLessThan(Integer age, Pageable pageable);
+
+// AnimalRepository (étape 4)
+Slice<Animal> findBySpeciesCommonName(String commonName, Pageable pageable);
+```
+
+**Prédictions**
+
+- Étape 1 : **2 requêtes**, le `select` de la page puis un `count` : la page est pleine (2 personnes sur les 3 de moins de 40 ans), Spring ne peut pas connaître le total sans compter. Contenu attendu : Karim, Lea ; 2 pages, 3 éléments.
+- Étape 2 : **1 requête** : les 4 personnes tiennent dans la page 0 de 10 ; la page n'est pas pleine, Spring en déduit le total sans `count`.
+- Étape 3 : contenu attendu **Nala, Oscar** (par nom : Caramel, Mia | Nala, Oscar | Pomme, Rex | Tigrou) ; 4 pages, 7 éléments ; **2 requêtes** (page pleine, donc `count`). Forme du `limit` attendue : `limit ?,?` (décalage puis taille, syntaxe MariaDB/MySQL).
+- Étape 4 : **1 requête**, pas de `count` avec un `Slice` ; contenu attendu Mia, Nala ; `hasNext() = true` (il reste Tigrou).
+
+| # | Appel | Requêtes prédites | Requêtes relevées | Résultat |
+| - | ----- | ----------------- | ----------------- | -------- |
+| 1 | `personRepository.findByAgeLessThan(40, PageRequest.of(0, 2, Sort.by("firstname")))` | 2 | 2 : `select p1_0.id,p1_0.active,p1_0.age,p1_0.firstname,p1_0.lastname,p1_0.login,p1_0.mdp from person p1_0 where p1_0.age<? order by p1_0.firstname limit ?`<br>`select count(p1_0.id) from person p1_0 where p1_0.age<?` | `contenu = [Person{id=3, firstname='Karim', lastname='Benali'}, Person{id=2, firstname='Lea', lastname='Martin'}], pages = 2, éléments = 3` |
+| 2 | `personRepository.findByAgeLessThan(60, PageRequest.of(0, 10))` | 1 | 1 : `select p1_0.id,p1_0.active,p1_0.age,p1_0.firstname,p1_0.lastname,p1_0.login,p1_0.mdp from person p1_0 where p1_0.age<? limit ?` | `contenu = [Person{id=1, firstname='Henri', lastname='Lamarque'}, Person{id=2, firstname='Lea', lastname='Martin'}, Person{id=3, firstname='Karim', lastname='Benali'}, Person{id=4, firstname='Sofia', lastname='Rossi'}], pages = 1, éléments = 4` |
+| 3 | `animalRepository.findAll(PageRequest.of(1, 2, Sort.by("name")))` | 2 | 2 : `select a1_0.id,a1_0.color,a1_0.name,a1_0.sex,a1_0.species_id from animal a1_0 order by a1_0.name limit ?,?`<br>`select count(a1_0.id) from animal a1_0` | `contenu = [Animal[4, Nala], Animal[5, Oscar]], pages = 4, éléments = 7` |
+| 4 | `animalRepository.findBySpeciesCommonName("Chat", PageRequest.of(0, 2))` | 1 | 1 : `select a1_0.id,a1_0.color,a1_0.name,a1_0.sex,a1_0.species_id from animal a1_0 join species s1_0 on s1_0.id=a1_0.species_id where s1_0.common_name=? limit ?` | `contenu = [Animal[2, Mia], Animal[4, Nala]], hasNext = true` |
+
+## TP 08
+
+### **Zéro contrôleur**
+
+2. **Predictions** : Chaque repository sera exposé, et /persons/3 sera un READ de la personne numéro 3. Parmis les champs de `Person` il ne devrait pas y avoir de diffusé : login, mdp.
+### **Les réglages globaux**
+
+3. Dans `application.yaml`, sous `spring.data.rest` : `base-path: /api`, `default-page-size: 5`, `max-page-size: 50`, `return-body-on-create: true`.
+

@@ -5,6 +5,8 @@ import static jakarta.persistence.GenerationType.IDENTITY;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -14,7 +16,7 @@ public class Person {
     private String firstname, lastname;
     private Integer age;
     @Column(unique = true) private String login;
-    private String mdp;
+    @JsonIgnore private String mdp;
     private boolean active = true;
 
     @ManyToMany
@@ -22,6 +24,15 @@ public class Person {
 
     protected Person() {
     }
+
+    public Integer getId() { return id; }
+    public String getFirstname() { return firstname; }
+    public String getLastname() { return lastname; }
+    public Integer getAge() { return age; }
+    public String getLogin() { return login; }
+    public String getMdp() { return mdp; }
+    public boolean isActive() { return active; }
+    public Set<Animal> getAnimals() { return animals; }
 
     @Override
     public String toString() {
